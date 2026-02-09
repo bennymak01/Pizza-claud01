@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>披薩派對計算機 🍕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #FF6B6B;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .character-display {
+            font-size: 4em;
+            margin: 20px 0;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #FF6B6B;
+        }
+
+        .question-area {
+            background: linear-gradient(135deg, #FFF5E1 0%, #FFE4B5 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .question {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .answer-input {
+            font-size: 2em;
+            padding: 15px;
+            border: 3px solid #FF6B6B;
+            border-radius: 10px;
+            width: 200px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn-start {
+            background: #FF6B6B;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .btn-shop {
+            background: #FFA726;
+            color: white;
+        }
+
+        .btn-shop:hover {
+            background: #FB8C00;
+            transform: scale(1.05);
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.5em;
+            margin: 20px 0;
+            min-height: 40px;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: #4CAF50;
+            animation: bounce 0.5s;
+        }
+
+        .incorrect {
+            color: #FF6B6B;
+            animation: shake 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .shop-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .shop-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .shop-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .character-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .character-item:hover {
+            transform: scale(1.1);
+            border-color: #FF6B6B;
+        }
+
+        .character-item.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .character-item.selected {
+            border-color: #4CAF50;
+            background: #E8F5E9;
+        }
+
+        .character-emoji {
+            font-size: 3em;
+            margin-bottom: 5px;
+        }
+
+        .character-name {
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .character-cost {
+            font-size: 0.8em;
+            color: #FFA726;
+            margin-top: 5px;
+        }
+
+        .close-shop {
+            background: #9E9E9E;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            background: #E0E0E0;
+            border: 2px solid transparent;
+        }
+
+        .difficulty-btn.active {
+            background: #FF6B6B;
+            color: white;
+            border-color: #FF6B6B;
+        }
+
+        .start-screen, .result-screen {
+            text-align: center;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: #FFD700;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .pizza-animation {
+            font-size: 3em;
+            animation: rotate 2s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🍕 披薩派對計算機 🍕</h1>
+            <div class="character-display" id="currentCharacter">👦</div>
+            <div class="level-badge">等級 <span id="levelDisplay">1</span></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">🍕 披薩幣</div>
+                <div class="stat-value" id="coins">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">⭐ 總分</div>
+                <div class="stat-value" id="totalScore">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🏆 正確率</div>
+                <div class="stat-value" id="accuracy">0%</div>
+            </div>
+        </div>
+
+        <!-- 開始畫面 -->
+        <div id="startScreen" class="start-screen">
+            <h2 style="margin-bottom: 20px;">選擇難度</h2>
+            <div class="difficulty-selector">
+                <button class="difficulty-btn active" data-min="2" data-max="5">簡單 (2-5)</button>
+                <button class="difficulty-btn" data-min="2" data-max="10">中等 (2-10)</button>
+                <button class="difficulty-btn" data-min="6" data-max="10">困難 (6-10)</button>
+            </div>
+            <div class="buttons">
+                <button class="btn-start" onclick="startGame()">開始遊戲</button>
+                <button class="btn-shop" onclick="openShop()">角色商店</button>
+            </div>
+        </div>
+
+        <!-- 遊戲畫面 -->
+        <div id="gameScreen" class="hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar">第 <span id="currentQuestion">0</span> / 10 題</div>
+            </div>
+
+            <div class="question-area">
+                <div class="question" id="question">準備好了嗎？</div>
+                <input type="number" class="answer-input" id="answerInput" placeholder="?" autocomplete="off">
+                <div class="buttons">
+                    <button class="btn-submit" onclick="checkAnswer()">送出答案</button>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- 結果畫面 -->
+        <div id="resultScreen" class="hidden result-screen">
+            <div class="pizza-animation">🍕</div>
+            <h2 style="margin: 20px 0;">遊戲結束！</h2>
+            <div class="stat-item" style="margin: 20px auto; max-width: 300px;">
+                <div class="stat-label">本回合得分</div>
+                <div class="stat-value" id="roundScore">0</div>
+            </div>
+            <div class="stat-item" style="margin: 20px auto; max-width: 300px;">
+                <div class="stat-label">獲得披薩幣</div>
+                <div class="stat-value" id="coinsEarned">0</div>
+            </div>
+            <div class="buttons">
+                <button class="btn-start" onclick="backToStart()">返回主選單</button>
+            </div>
+        </div>
+
+        <!-- 角色商店 -->
+        <div class="shop-modal" id="shopModal">
+            <div class="shop-content">
+                <div class="shop-header">
+                    <h2>🏪 角色商店</h2>
+                    <p>你的披薩幣: <strong id="shopCoins">0</strong> 🍕</p>
+                </div>
+                <div class="character-grid" id="characterGrid"></div>
+                <button class="btn-start close-shop" onclick="closeShop()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲狀態
+        const gameState = {
+            coins: parseInt(localStorage.getItem('coins')) || 0,
+            totalScore: parseInt(localStorage.getItem('totalScore')) || 0,
+            totalCorrect: parseInt(localStorage.getItem('totalCorrect')) || 0,
+            totalQuestions: parseInt(localStorage.getItem('totalQuestions')) || 0,
+            level: parseInt(localStorage.getItem('level')) || 1,
+            currentCharacter: localStorage.getItem('currentCharacter') || '👦',
+            unlockedCharacters: JSON.parse(localStorage.getItem('unlockedCharacters')) || ['👦'],
+            currentQuestion: 0,
+            correctAnswers: 0,
+            questions: [],
+            difficultyMin: 2,
+            difficultyMax: 5
+        };
+
+        // 角色列表
+        const characters = [
+            { emoji: '👦', name: '小男孩', cost: 0 },
+            { emoji: '👧', name: '小女孩', cost: 0 },
+            { emoji: '🧑‍🍳', name: '廚師', cost: 50 },
+            { emoji: '👨‍🚀', name: '太空人', cost: 100 },
+            { emoji: '🦸', name: '超級英雄', cost: 150 },
+            { emoji: '🧙', name: '魔法師', cost: 200 },
+            { emoji: '🦄', name: '獨角獸', cost: 250 },
+            { emoji: '🐉', name: '小龍', cost: 300 },
+            { emoji: '🤖', name: '機器人', cost: 350 },
+            { emoji: '👑', name: '國王', cost: 400 }
+        ];
+
+        // 初始化
+        function init() {
+            updateDisplay();
+            setupDifficultyButtons();
+            renderCharacterShop();
+        }
+
+        // 設定難度按鈕
+        function setupDifficultyButtons() {
+            const buttons = document.querySelectorAll('.difficulty-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    gameState.difficultyMin = parseInt(this.dataset.min);
+                    gameState.difficultyMax = parseInt(this.dataset.max);
+                });
+            });
+        }
+
+        // 更新顯示
+        function updateDisplay() {
+            document.getElementById('coins').textContent = gameState.coins;
+            document.getElementById('totalScore').textContent = gameState.totalScore;
+            document.getElementById('levelDisplay').textContent = gameState.level;
+            document.getElementById('currentCharacter').textContent = gameState.currentCharacter;
+            
+            const accuracy = gameState.totalQuestions > 0 
+                ? Math.round((gameState.totalCorrect / gameState.totalQuestions) * 100)
+                : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        // 開始遊戲
+        function startGame() {
+            gameState.currentQuestion = 0;
+            gameState.correctAnswers = 0;
+            gameState.questions = generateQuestions();
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        // 生成題目
+        function generateQuestions() {
+            const questions = [];
+            for (let i = 0; i < 10; i++) {
+                const num1 = Math.floor(Math.random() * (gameState.difficultyMax - gameState.difficultyMin + 1)) + gameState.difficultyMin;
+                const num2 = Math.floor(Math.random() * (gameState.difficultyMax - gameState.difficultyMin + 1)) + gameState.difficultyMin;
+                questions.push({ num1, num2, answer: num1 * num2 });
+            }
+            return questions;
+        }
+
+        // 顯示題目
+        function showQuestion() {
+            if (gameState.currentQuestion >= 10) {
+                endGame();
+                return;
+            }
+
+            const q = gameState.questions[gameState.currentQuestion];
+            document.getElementById('question').textContent = `${q.num1} × ${q.num2} = ?`;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            document.getElementById('feedback').textContent = '';
+            
+            const progress = ((gameState.currentQuestion) / 10) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('currentQuestion').textContent = gameState.currentQuestion + 1;
+        }
+
+        // 檢查答案
+        function checkAnswer() {
+            const input = document.getElementById('answerInput');
+            const userAnswer = parseInt(input.value);
+            const q = gameState.questions[gameState.currentQuestion];
+            const feedback = document.getElementById('feedback');
+
+            if (isNaN(userAnswer)) {
+                feedback.textContent = '請輸入數字！';
+                feedback.className = 'feedback incorrect';
+                return;
+            }
+
+            if (userAnswer === q.answer) {
+                feedback.textContent = '答對了！好棒！🎉';
+                feedback.className = 'feedback correct';
+                gameState.correctAnswers++;
+                gameState.totalCorrect++;
+            } else {
+                feedback.textContent = `答錯了！正確答案是 ${q.answer}`;
+                feedback.className = 'feedback incorrect';
+            }
+
+            gameState.totalQuestions++;
+            gameState.currentQuestion++;
+
+            setTimeout(() => {
+                showQuestion();
+            }, 1500);
+        }
+
+        // 按Enter鍵送出
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('answerInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        });
+
+        // 結束遊戲
+        function endGame() {
+            const score = gameState.correctAnswers * 10;
+            const coinsEarned = gameState.correctAnswers * 5;
+            
+            gameState.totalScore += score;
+            gameState.coins += coinsEarned;
+            
+            // 升級檢查
+            const newLevel = Math.floor(gameState.totalScore / 100) + 1;
+            if (newLevel > gameState.level) {
+                gameState.level = newLevel;
+            }
+
+            saveGame();
+            
+            document.getElementById('roundScore').textContent = score;
+            document.getElementById('coinsEarned').textContent = coinsEarned;
+            
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            updateDisplay();
+        }
+
+        // 返回開始畫面
+        function backToStart() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        // 打開商店
+        function openShop() {
+            document.getElementById('shopModal').style.display = 'block';
+            document.getElementById('shopCoins').textContent = gameState.coins;
+            renderCharacterShop();
+        }
+
+        // 關閉商店
+        function closeShop() {
+            document.getElementById('shopModal').style.display = 'none';
+        }
+
+        // 渲染角色商店
+        function renderCharacterShop() {
+            const grid = document.getElementById('characterGrid');
+            grid.innerHTML = '';
+
+            characters.forEach(char => {
+                const div = document.createElement('div');
+                div.className = 'character-item';
+                
+                const isUnlocked = gameState.unlockedCharacters.includes(char.emoji);
+                const isSelected = gameState.currentCharacter === char.emoji;
+                
+                if (!isUnlocked) {
+                    div.classList.add('locked');
+                }
+                if (isSelected) {
+                    div.classList.add('selected');
+                }
+
+                div.innerHTML = `
+                    <div class="character-emoji">${char.emoji}</div>
+                    <div class="character-name">${char.name}</div>
+                    ${!isUnlocked ? `<div class="character-cost">${char.cost} 🍕</div>` : ''}
+                    ${isSelected ? '<div style="color: #4CAF50;">✓ 使用中</div>' : ''}
+                `;
+
+                div.addEventListener('click', () => selectCharacter(char));
+                grid.appendChild(div);
+            });
+        }
+
+        // 選擇角色
+        function selectCharacter(char) {
+            const isUnlocked = gameState.unlockedCharacters.includes(char.emoji);
+
+            if (!isUnlocked) {
+                if (gameState.coins >= char.cost) {
+                    if (confirm(`確定要花費 ${char.cost} 披薩幣解鎖 ${char.name} 嗎？`)) {
+                        gameState.coins -= char.cost;
+                        gameState.unlockedCharacters.push(char.emoji);
+                        gameState.currentCharacter = char.emoji;
+                        saveGame();
+                        updateDisplay();
+                        renderCharacterShop();
+                        document.getElementById('shopCoins').textContent = gameState.coins;
+                    }
+                } else {
+                    alert('披薩幣不足！繼續答題賺取更多披薩幣吧！');
+                }
+            } else {
+                gameState.currentCharacter = char.emoji;
+                saveGame();
+                updateDisplay();
+                renderCharacterShop();
+            }
+        }
+
+        // 儲存遊戲
+        function saveGame() {
+            localStorage.setItem('coins', gameState.coins);
+            localStorage.setItem('totalScore', gameState.totalScore);
+            localStorage.setItem('totalCorrect', gameState.totalCorrect);
+            localStorage.setItem('totalQuestions', gameState.totalQuestions);
+            localStorage.setItem('level', gameState.level);
+            localStorage.setItem('currentCharacter', gameState.currentCharacter);
+            localStorage.setItem('unlockedCharacters', JSON.stringify(gameState.unlockedCharacters));
+        }
+
+        // 初始化遊戲
+        init();
+    </script>
+</body>
+</html>
